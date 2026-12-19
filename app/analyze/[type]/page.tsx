@@ -17,6 +17,13 @@ import Field from "@/components/Field";
 import UploadZone from "@/components/UploadZone";
 import { EASE } from "@/components/Reveal";
 
+const MAX_UPLOAD_MB = 10;           // matches backend MAX_UPLOAD_MB
+const PREDICT_TIMEOUT_MS = 60_000;  // cold-start on Back4App can take ~30s
+
+/** Keep only safe characters for a downloaded file name. */
+const safeFileName = (v: string) =>
+  (v || "patient").normalize("NFKD").replace(/[^A-Za-z0-9 _-]/g, "").trim().replace(/\s+/g, "_").slice(0, 40) || "patient";
+
 const SCAN_TYPES: Record<string, { label: string; scan: string; icon: ReactNode; testImage: string; accent: string; soft: string }> = {
   fracture: { label: "Fracture Detection", scan: "X-ray",     icon: <Bone size={18} />,     testImage: "/test-fracture.png", accent: "var(--violet)", soft: "var(--violet-soft)" },
   brain:    { label: "Brain Tumor",        scan: "Brain MRI", icon: <Brain size={18} />,    testImage: "/test-brain.png",    accent: "var(--brand)",  soft: "var(--brand-soft)" },
@@ -72,6 +79,7 @@ export default function AnalyzePage() {
   const [notScanWarn,  setNotScanWarn]  = useState(false);
   const [concern,      setConcern]      = useState("");
   const [patient,      setPatient]      = useState({ name: "", age: "", gender: "", phone: "" });
+  const [consent,      setConsent]      = useState(false);
 
   // ── Assistant handoff prefill (first mount only) ──
   useEffect(() => {
@@ -87,8 +95,18 @@ export default function AnalyzePage() {
     }
   }, [authUser]);
 
-  // ── Set file ──
+  // ── Set file (client-side type + size check before anything is uploaded) ──
   const applyFile = (file: File, source: "upload" | "camera") => {
+    const okType = ["image/jpeg", "image/png", "image/webp", "image/bmp"].includes(file.type) ||
+      /\.(jpe?g|png|webp|bmp)$/i.test(file.name);
+    if (!okType) {
+      setErrorMsg("Unsupported file type. Please upload a JPG or PNG scan image.");
+      return;
+    }
+    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      setErrorMsg(`File is too large (${(file.size / 1048576).toFixed(1)} MB). Maximum size is ${MAX_UPLOAD_MB} MB.`);
+      return;
+    }
     setImage(file);
     setPreview(URL.createObjectURL(file));
     setResult(null);
@@ -117,18 +135,25 @@ export default function AnalyzePage() {
       setErrorMsg("Please fill all patient details and select an image!");
       return;
     }
+    if (!consent) {
+      setErrorMsg("Please confirm the consent checkbox above the Analyze button.");
+      return;
+    }
     setLoading(true);
     setErrorMsg(null);
     setResult(null);
     setNotScanWarn(false);
     const formData = new FormData();
     formData.append("file", image);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), PREDICT_TIMEOUT_MS);
     try {
       const { getToken } = await import("@/lib/api");
       const res  = await fetch(`${BACKEND_URL}/predict/${type}`, {
         method: "POST",
         headers: { "ngrok-skip-browser-warning": "true", ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}) },
         body: formData,
+        signal: controller.signal,
       });
       if (res.status === 401) {
         const next = encodeURIComponent(`/analyze/${type}`);
@@ -165,7 +190,7 @@ export default function AnalyzePage() {
           setErrorMsg(
             (typeof detail === "string" && detail) ||
             detail?.message ||
-            `Backend error (${res.status}). Check: is the backend running? Is NEXT_PUBLIC_BACKEND_URL correct?`
+            `The analysis service returned an error (${res.status}). Please try again in a moment.`
           );
         }
         return;
@@ -175,10 +200,12 @@ export default function AnalyzePage() {
       setResult(data);
     } catch (e: any) {
       setErrorMsg(
-        "Could not reach the backend. If running locally, start it with: uvicorn main:app --port 8000. " +
-        "Otherwise make sure NEXT_PUBLIC_BACKEND_URL points to your deployed backend."
+        e?.name === "AbortError"
+          ? "The analysis is taking too long. The server may be waking up — please wait a few seconds and try again."
+          : "The analysis service is offline or unreachable right now. Please check your internet connection and try again in a minute."
       );
     } finally {
+      clearTimeout(timer);
       setLoading(false);
     }
   };
@@ -210,14 +237,18 @@ export default function AnalyzePage() {
         window.location.href = `/login?next=${next}`;
         return;
       }
-      if (!res.ok) throw new Error(`Report failed (${res.status})`);
+      if (!res.ok) throw new Error(`Report could not be generated (${res.status}). Please try again.`);
       const blob = await res.blob();
       const url  = window.URL.createObjectURL(blob);
       const a    = document.createElement("a");
-      a.href = url; a.download = `report_${patient.name}.pdf`; a.click();
+      a.href = url; a.download = `MedAI_Report_${safeFileName(patient.name)}.pdf`; a.click();
       window.URL.revokeObjectURL(url);
     } catch (e: any) {
-      setErrorMsg(e.message || "PDF report failed — please try again.");
+      setErrorMsg(
+        e instanceof TypeError
+          ? "The report service is offline or unreachable right now. Please try again in a minute."
+          : e.message || "PDF report failed — please try again."
+      );
     } finally {
       setPdfLoading(false);
     }
@@ -395,12 +426,21 @@ export default function AnalyzePage() {
           )}
 
           {/* Analyze button */}
-          <motion.button onClick={handlePredict} disabled={!image || loading}
-            whileHover={!image || loading ? {} : { scale: 1.015 }} whileTap={!image || loading ? {} : { scale: 0.985 }}
+          <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "4px 0 14px", fontSize: 12.5, lineHeight: 1.55, color: "var(--body)", cursor: "pointer" }}>
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
+              style={{ marginTop: 3, width: 16, height: 16, accentColor: "var(--brand)", flexShrink: 0 }} />
+            <span>
+              I understand this is a screening aid, not a diagnosis, and I agree that the image, result and
+              patient details are saved to my account history as described in the{" "}
+              <Link href="/privacy" style={{ color: "var(--brand)", fontWeight: 600 }}>privacy notice</Link>.
+            </span>
+          </label>
+          <motion.button onClick={handlePredict} disabled={!image || !consent || loading}
+            whileHover={!image || !consent || loading ? {} : { scale: 1.015 }} whileTap={!image || !consent || loading ? {} : { scale: 0.985 }}
             className="btn"
             style={{
               width: "100%", fontSize: 15.5, padding: "15px 0",
-              ...(image && !loading
+              ...(image && consent && !loading
                 ? { background: "linear-gradient(135deg, var(--brand), var(--violet) 130%)", color: "#fff", boxShadow: "var(--shadow-brand)" }
                 : { background: "var(--bg-alt)", color: "var(--muted)", cursor: "not-allowed" }),
             }}>
@@ -538,12 +578,12 @@ export default function AnalyzePage() {
               {/* Grad-CAM */}
               {result.gradcam_image && (
                 <motion.div variants={resultItem} style={{ textAlign: "center", marginBottom: 14 }}>
-                  <p className="gradient-text" style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 14.5, marginBottom: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Search size={15} /> AI Focus Area (Grad-CAM)</p>
+                  <p className="gradient-text" style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 14.5, marginBottom: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}><Search size={15} /> AI Focus Area (CAM)</p>
                   <div style={{ display: "inline-block", padding: 4, borderRadius: 16, background: "linear-gradient(135deg, var(--brand), var(--violet))" }}>
-                    <img src={`data:image/jpeg;base64,${result.gradcam_image}`} alt="GradCAM"
+                    <img src={`data:image/jpeg;base64,${result.gradcam_image}`} alt="Heatmap of the regions the model focused on"
                       style={{ borderRadius: 13, maxHeight: 190, display: "block" }} />
                   </div>
-                  <p style={{ color: "var(--muted)", fontSize: 11.5, marginTop: 8 }}>Red/Yellow = region the AI focused on</p>
+                  <p style={{ color: "var(--muted)", fontSize: 11.5, marginTop: 8 }}>Red/Yellow = region the AI focused on (coarse 7×7 map, not checked by a radiologist)</p>
                 </motion.div>
               )}
 
@@ -563,7 +603,7 @@ export default function AnalyzePage() {
                   ))}
                   {result.calibration?.temperature != null && (
                     <p style={{ fontSize: 10.5, color: "var(--muted)", marginTop: 8 }}>
-                      Calibrated (temperature = {result.calibration.temperature}) · modality gate score: {result.modality_gate?.score ?? "—"} ({result.modality_gate?.source ?? "—"})
+                      Temperature = {result.calibration.temperature} · modality gate score: {result.modality_gate?.score ?? "—"} ({result.modality_gate?.source ?? "—"})
                     </p>
                   )}
                 </motion.div>

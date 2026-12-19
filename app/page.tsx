@@ -53,7 +53,7 @@ const MODELS = [
   {
     label: "Fracture Detection", href: "/analyze/fracture",
     desc: "Bone X-ray fracture analysis with region-level heatmaps.",
-    icon: <Bone size={40} />, acc: "86%",
+    icon: <Bone size={40} />, acc: "98.4% test acc.",
     color: "var(--violet)", soft: "var(--violet-soft)",
     bg: "/models/fracture-bg.jpg",
     fallbackGrad: "linear-gradient(135deg, #2A1B5E 0%, #5B3FE4 55%, #8B7BF0 100%)",
@@ -61,7 +61,7 @@ const MODELS = [
   {
     label: "Brain Tumor", href: "/analyze/brain",
     desc: "MRI tumor classification with explainable Grad-CAM.",
-    icon: <Brain size={40} />, acc: "83%",
+    icon: <Brain size={40} />, acc: "95.9% test acc.",
     color: "var(--brand)", soft: "var(--brand-soft)",
     bg: "/models/brain-bg.jpg",
     fallbackGrad: "linear-gradient(135deg, #0E1A56 0%, #2B4BDF 55%, #7CA0FF 100%)",
@@ -69,7 +69,7 @@ const MODELS = [
   {
     label: "Kidney Disease", href: "/analyze/kidney",
     desc: "CT scan analysis for kidney abnormalities.",
-    icon: <Droplets size={40} />, acc: "85%",
+    icon: <Droplets size={40} />, acc: "99.9% test acc.",
     color: "var(--teal)", soft: "var(--teal-soft)",
     bg: "/models/kidney-bg.jpg",
     fallbackGrad: "linear-gradient(135deg, #063A36 0%, #0E8C7F 55%, #5EEAD4 100%)",
@@ -78,10 +78,10 @@ const MODELS = [
 
 const FEATURES = [
   { icon: <Brain size={22} />,       title: "3 Specialized Models",   desc: "Each ResNet50 model fine-tuned for a specific medical imaging modality with transfer learning.", tint: "var(--brand-soft)",  col: "var(--brand)" },
-  { icon: <Activity size={22} />,    title: "Grad-CAM Heatmaps",      desc: "Visual AI explanations showing exactly where the model detected abnormalities in the scan.",     tint: "var(--violet-soft)", col: "var(--violet)" },
-  { icon: <Zap size={22} />,         title: "Real-time Analysis",     desc: "Sub-3-second GPU-accelerated inference for fast screening support.",                            tint: "var(--teal-soft)",   col: "var(--teal)" },
+  { icon: <Activity size={22} />,    title: "Explainable Heatmaps",   desc: "CAM heatmaps (Grad-CAM equivalent for ResNet) show which regions influenced the result. They are coarse (7×7) and not radiologist-validated.",     tint: "var(--violet-soft)", col: "var(--violet)" },
+  { icon: <Zap size={22} />,         title: "Real-time Analysis",     desc: "CPU inference with optimized ONNX models — results in a few seconds.",                            tint: "var(--teal-soft)",   col: "var(--teal)" },
   { icon: <FileText size={22} />,    title: "PDF Report Generator",   desc: "Professional patient reports with Grad-CAM visualization generated automatically.",             tint: "var(--brand-soft)",  col: "var(--brand)" },
-  { icon: <Shield size={22} />,      title: "Privacy First",          desc: "Stateless processing — no patient data stored. All analysis done locally.",                     tint: "var(--teal-soft)",   col: "var(--teal-deep)" },
+  { icon: <Shield size={22} />,      title: "Your Data, Your Account", desc: "Scans and results are saved to your private history so you can revisit them. Only you (and the project admins) can see them.",                     tint: "var(--teal-soft)",   col: "var(--teal-deep)" },
   { icon: <Stethoscope size={22} />, title: "AI Health Assistant",    desc: "Describe symptoms and get AI-assisted guidance with specialist recommendations.",               tint: "var(--violet-soft)", col: "#5B3FE4" },
 ];
 
@@ -102,8 +102,9 @@ const PIPELINE = [
 
 const FAQS = [
   { q: "What is MedAI Platform?",                  a: "MedAI is an AI-assisted medical image screening system developed as a Final Year Project at Sindh Madressatul Islam University. It provides AI-assisted screening support across 3 imaging modalities and does not replace professional diagnosis." },
-  { q: "How accurate are the models?",             a: "Our models achieve between 83% to 86% accuracy on held-out test data, depending on the imaging modality. These are screening-support tools — results should always be confirmed by a qualified radiologist or physician." },
-  { q: "What technology stack is used?",           a: "Python FastAPI backend, PyTorch with ResNet50 for AI, Grad-CAM for visualization, Next.js 14 frontend, and ReportLab for PDF generation." },
+  { q: "How accurate are the models?",             a: "On held-out test data the models reach 98.4% (fracture X-ray), 95.9% (brain MRI) and 99.9% (kidney CT). The kidney test set was split per image, not per patient, so that number is likely optimistic. These are lab numbers on public datasets, not clinical validation — results should always be confirmed by a qualified radiologist or physician." },
+  { q: "What technology stack is used?",           a: "Three ResNet50 models trained in PyTorch, exported to ONNX (int8-quantized) and served by a Python FastAPI backend on Back4App. Heatmaps use Class Activation Mapping (CAM, equivalent to Grad-CAM for ResNet). User accounts and history are stored in a Neon Postgres database. The AI Health Assistant uses the Groq API (Llama model). Frontend: Next.js 14 on Vercel. PDFs: ReportLab." },
+  { q: "What data do you store, and who sees it?", a: "When you sign in and analyze a scan, we store a small thumbnail of the image, the heatmap, the result, and the patient name/age/gender you enter, so you can see it in your history. AI Health Assistant chats and the facts it remembers are also stored. Symptom messages are sent to Groq, a third-party AI provider, to generate replies. Only you and the project admins can view your data. Do not upload scans with names or ID numbers printed on them." },
   { q: "Is this suitable for clinical use?",       a: "MedAI is an academic research project for educational purposes. All results must be reviewed and validated by qualified medical professionals." },
   { q: "What is the AI Health Assistant feature?", a: "The AI Health Assistant reviews your symptoms and medical history to suggest possible conditions worth discussing with a doctor, recommend relevant tests, and point you to the right screening model. It does not provide a diagnosis." },
 ];
@@ -243,8 +244,8 @@ export default function LandingPage() {
             <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.55, ease: EASE }}
               style={{ fontSize: 17.5, color: "var(--body)", maxWidth: 520, margin: "26px 0 36px", lineHeight: 1.75 }}>
               Upload an X-ray, MRI, or CT scan. Three specialized models return a confidence
-              score and a Grad-CAM heatmap — a second opinion you can hand to a physician,
-              in under three seconds.
+              score and a heatmap of the regions the model focused on — a screening aid to
+              discuss with a qualified doctor, not a diagnosis.
             </motion.p>
 
             <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.7, ease: EASE }}
@@ -268,7 +269,7 @@ export default function LandingPage() {
 
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7, delay: 0.95 }}
               style={{ fontSize: 13, color: "var(--muted)", marginTop: 22 }}>
-              No signup needed · Results in under 3 seconds · Screening aid, not a diagnosis
+              Free account required · Results in a few seconds · Screening aid, not a diagnosis
             </motion.p>
           </div>
 
@@ -291,7 +292,7 @@ export default function LandingPage() {
       <section style={{ position: "relative", zIndex: 3, padding: "0 24px", marginTop: -34 }}>
         <Reveal type="fade-up" duration={0.8}>
           <div className="panel" style={{ maxWidth: 1020, margin: "0 auto", padding: "26px 20px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, boxShadow: "var(--shadow-md)" }}>
-            {[["3", "AI Models"], ["85%", "Avg Accuracy"], ["50K+", "Training Images"]].map(([n, l], i) => (
+            {[["3", "AI Models"], ["98%", "Avg Test Accuracy"], ["3", "Scan Types"]].map(([n, l], i) => (
               <div key={l} style={{ textAlign: "center", borderLeft: i > 0 ? "1px solid var(--border)" : "none" }}>
                 <p className="gradient-text" style={{ fontFamily: "var(--font-display)", fontSize: 30, fontWeight: 700, lineHeight: 1.15 }}>
                   <AnimatedCounter value={n} />
@@ -306,7 +307,7 @@ export default function LandingPage() {
       {/* ══════════════════ HOW IT WORKS ══════════════════ */}
       <section id="how-it-works" style={{ padding: "120px 24px 100px", background: "var(--bg)" }}>
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
-          <SectionHeading eyebrow="Process" title={<>From scan to insight in <span className="gradient-text">three steps</span></>} sub="No accounts, no setup — upload a medical image and get a structured screening result." />
+          <SectionHeading eyebrow="Process" title={<>From scan to insight in <span className="gradient-text">three steps</span></>} sub="Create a free account, upload a medical image and get a structured screening result." />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 22, position: "relative" }}>
             {STEPS.map((s, i) => (
               <Reveal key={s.num} delay={i * 0.14} style={{ height: "100%" }}>
@@ -500,7 +501,7 @@ export default function LandingPage() {
                   From symptom to <span className="gradient-text">the right hospital</span>
                 </h3>
                 {[
-                  { icon: <Stethoscope size={16} />, text: "8 specialties — orthopedic, dentist, cardiologist & more" },
+                  { icon: <Stethoscope size={16} />, text: "Search by specialty — orthopedic, dentist, cardiologist & more" },
                   { icon: <MapPin size={16} />, text: "Live map with every hospital pinned nearby" },
                   { icon: <Navigation size={16} />, text: "Driving directions with distance & travel time" },
                   { icon: <Ambulance size={16} />, text: "Ambulance numbers for 123 countries — one tap to call" },
@@ -758,7 +759,7 @@ function ModelsSection({
         {/* Foreground content — crossfades along with the background */}
         <div style={{ position: "relative", zIndex: 1, textAlign: "center", padding: "0 24px", maxWidth: 680 }}>
           <span className="eyebrow" style={{ color: "rgba(255,255,255,0.75)", justifyContent: "center", width: "100%", display: "inline-flex", marginBottom: 18 }}>
-            Detection
+            Detection · Currently supports fracture, brain tumor &amp; kidney screening
           </span>
           <AnimatePresence mode="wait">
             <motion.div

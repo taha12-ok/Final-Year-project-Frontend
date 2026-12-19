@@ -99,7 +99,7 @@ function ModelCard({ m, metrics, delay }: { m: (typeof MODELS)[0]; metrics: Metr
           </span>
           <div>
             <p style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 16.5, color: "var(--ink)" }}>{m.label}</p>
-            <p style={{ fontSize: 11.5, color: "var(--muted)" }}>{m.scan} · ResNet50 · calibrated</p>
+            <p style={{ fontSize: 11.5, color: "var(--muted)" }}>{m.scan} · ResNet50 · ONNX int8</p>
           </div>
         </div>
         {acc == null ? (
@@ -129,21 +129,21 @@ function ModelCard({ m, metrics, delay }: { m: (typeof MODELS)[0]; metrics: Metr
           {/* Headline accuracy */}
           <div style={{ display: "flex", gap: 12, marginBottom: 18 }}>
             <div style={{ flex: 1, background: "var(--surface-tint)", border: "1px solid var(--border)", borderRadius: 14, padding: "13px 15px" }}>
-              <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "var(--muted)", marginBottom: 4 }}>TEST ACCURACY</p>
+              <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "var(--muted)", marginBottom: 4 }}>{metrics?.test_accuracy != null ? "TEST ACCURACY" : "VAL ACCURACY"}</p>
               <p className="gradient-text" style={{ fontFamily: "var(--font-display)", fontSize: 27, fontWeight: 700 }}>{(acc * 100).toFixed(1)}%</p>
             </div>
             <div style={{ flex: 1, background: "var(--surface-tint)", border: "1px solid var(--border)", borderRadius: 14, padding: "13px 15px" }}>
-              <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "var(--muted)", marginBottom: 4 }}>MACRO F1</p>
+              <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "var(--muted)", marginBottom: 4 }}>VAL MACRO F1</p>
               <p style={{ fontFamily: "var(--font-display)", fontSize: 27, fontWeight: 700, color: "var(--ink)" }}>{((metrics?.macro_f1 ?? 0) * 100).toFixed(1)}%</p>
             </div>
             <div style={{ flex: 1, background: "var(--surface-tint)", border: "1px solid var(--border)", borderRadius: 14, padding: "13px 15px" }}>
-              <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "var(--muted)", marginBottom: 4 }}>TEMP (T)</p>
-              <p style={{ fontFamily: "var(--font-display)", fontSize: 27, fontWeight: 700, color: "var(--ink)" }}>{metrics?.temperature?.toFixed(2) ?? "—"}</p>
+              <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", color: "var(--muted)", marginBottom: 4 }}>VAL IMAGES</p>
+              <p style={{ fontFamily: "var(--font-display)", fontSize: 27, fontWeight: 700, color: "var(--ink)" }}>{metrics?.confusion_matrix ? metrics.confusion_matrix.flat().reduce((a, b) => a + b, 0) : "—"}</p>
             </div>
           </div>
 
           {/* Per-class F1 bars */}
-          <p style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.12em", color: "var(--muted)", marginBottom: 8 }}>PER-CLASS F1</p>
+          <p style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.12em", color: "var(--muted)", marginBottom: 8 }}>PER-CLASS F1 · VALIDATION SET</p>
           <div style={{ marginBottom: 16 }}>
             {metrics?.per_class_f1 && Object.entries(metrics.per_class_f1).map(([cls, f1], i) => (
               <div key={cls} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
@@ -162,6 +162,7 @@ function ModelCard({ m, metrics, delay }: { m: (typeof MODELS)[0]; metrics: Metr
           {metrics?.confusion_matrix && metrics?.classes && (
             <div style={{ textAlign: "center", marginBottom: 6 }}>
               <ConfusionMatrix cm={metrics.confusion_matrix} classes={metrics.classes} accent={m.accent} />
+              <p style={{ fontSize: 10.5, color: "var(--muted)", marginTop: 6 }}>Confusion matrix on the validation set. Test-set per-class metrics are in the project report.</p>
             </div>
           )}
         </>
@@ -226,13 +227,13 @@ export default function LabPage() {
           Model <span className="gradient-text">Lab</span>
         </h1>
         <p style={{ color: "var(--muted)", fontSize: 15, marginTop: 8, maxWidth: 560, margin: "8px auto 0" }}>
-          Honest evaluation for every model — held-out test accuracy, per-class F1, confusion matrix, and calibration.
+          Evaluation for every model — held-out test accuracy, plus per-class F1 and confusion matrix on the validation set.
         </p>
         {backendOnline === false && (
           <div style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 16, padding: "9px 16px", background: "rgba(229,72,77,0.08)", border: "1px solid var(--alert)", borderRadius: 100 }}>
             <AlertTriangle size={14} style={{ color: "var(--alert)" }} />
             <span style={{ fontSize: 12.5, color: "var(--alert)", fontWeight: 600 }}>
-              Backend offline ({BACKEND_URL}) — open this page with the deployed backend URL
+              The analysis service is offline right now — please try again in a minute.
             </span>
           </div>
         )}
@@ -248,8 +249,8 @@ export default function LabPage() {
               { icon: <Layers size={17} />, t: "1. Upload", d: "Scan image (validated, ≤10 MB)" },
               { icon: <ShieldCheck size={17} />, t: "2. Modality Gate", d: "Scan or random photo? Rejected here" },
               { icon: <ScanEye size={17} />, t: "3. ResNet50", d: "Feature extraction + prediction" },
-              { icon: <Gauge size={17} />, t: "4. Calibration", d: "Temperature-scaled confidence" },
-              { icon: <FlaskConical size={17} />, t: "5. Grad-CAM", d: "AI ne kahan focus kiya" },
+              { icon: <Gauge size={17} />, t: "4. Confidence", d: "Softmax score + low-confidence flag" },
+              { icon: <FlaskConical size={17} />, t: "5. CAM heatmap", d: "AI ne kahan focus kiya" },
             ].map((s, i) => (
               <div key={s.t} style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 150 }}>
                 <div style={{ flex: 1, background: "var(--surface-tint)", border: "1px solid var(--border)", borderRadius: 14, padding: "13px 13px", textAlign: "center" }}>
@@ -273,7 +274,7 @@ export default function LabPage() {
 
       {/* Footer strip */}
       <div style={{ borderTop: "1px solid var(--border)", padding: "22px 24px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, fontSize: 12.5, color: "var(--muted)", position: "relative", zIndex: 1 }}>
-        <span>MedAI Platform · Model Lab — honest evaluation, calibrated confidence</span>
+        <span>MedAI Platform · Model Lab — lab results on public datasets, not clinical validation</span>
         <Link href="/analyze/fracture" style={{ color: "var(--brand)", textDecoration: "none", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 5 }}>
           Try a live screening <ArrowRight size={14} />
         </Link>

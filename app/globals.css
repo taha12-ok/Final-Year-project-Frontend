@@ -481,3 +481,7 @@ h1, h2, h3, h4 {
 /* Home Find Care map — animated dashed route + pulse (global: styled-jsx can't scope into SVG paths) */
 .home-route-dash, #find-care path[stroke-dasharray] { animation: homeDashMove 1.6s linear infinite; }
 @keyframes homeDashMove { to { stroke-dashoffset: -19; } }
+
+/* Privacy page lists */
+.privacy-body ul { padding-left: 1.2em; list-style: disc; }
+.privacy-body li { margin-bottom: 8px; }

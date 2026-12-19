@@ -14,8 +14,8 @@ import { apiJson, setSession, type AuthUser } from "@/lib/api";
 import { EASE } from "@/components/Reveal";
 
 const FEATURES: { icon: ReactNode; title: string; text: string }[] = [
-  { icon: <Bone size={18} />, title: "Fracture X-ray analysis", text: "Calibrated confidence with Grad-CAM focus maps." },
-  { icon: <Brain size={18} />, title: "Brain MRI screening", text: "Tumor screening with honest, temperature-scaled scores." },
+  { icon: <Bone size={18} />, title: "Fracture X-ray analysis", text: "Confidence score with a CAM focus heatmap." },
+  { icon: <Brain size={18} />, title: "Brain MRI screening", text: "Glioma, meningioma and pituitary tumor screening." },
   { icon: <Droplets size={18} />, title: "Kidney CT detection", text: "Cyst, stone and tumor indicators on CT scans." },
   { icon: <Activity size={18} />, title: "Personal health history", text: "Every analysis and PDF report saved to your profile." },
 ];
@@ -152,10 +152,10 @@ export default function LoginPage() {
 
         <div style={{ position: "relative", zIndex: 1 }}>
           <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}
-            style={{ fontFamily: "var(--font-display)", fontSize: "clamp(26px, 2.6vw, 38px)", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2, maxWidth: 460 }}>
+            style={{ color: "#fff", fontFamily: "var(--font-display)", fontSize: "clamp(26px, 2.6vw, 38px)", fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.2, maxWidth: 460 }}>
             AI-powered medical screening,{" "}
             <span style={{ background: "linear-gradient(90deg,#7dd3fc,#a78bfa)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              with honest confidence.
+              that shows its reasoning.
             </span>
           </motion.h2>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 34, maxWidth: 520 }}>

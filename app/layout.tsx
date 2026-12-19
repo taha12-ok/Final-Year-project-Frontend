@@ -19,8 +19,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "MedAI Platform — AI Medical Diagnosis",
-  description: "AI-Powered Medical Image Analysis System — Final Year Project SMIU",
+  title: "MedAI Platform — AI Medical Screening Aid",
+  description: "AI-assisted screening for bone fractures, brain tumors and kidney disease — a Final Year Project at SMIU. Not a medical diagnosis.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

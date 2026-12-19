@@ -31,11 +31,11 @@ export default function HeroScan() {
           <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#FFE0A3" }} />
           <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#B5EAD7" }} />
           <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 600, color: "var(--muted)", letterSpacing: "0.06em", textTransform: "uppercase" }}>
-            MedAI · Live screening
+            MedAI · Sample output
           </span>
           <span className="chip chip-teal" style={{ marginLeft: "auto", padding: "3px 10px", fontSize: 11 }}>
             <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--teal)", animation: "pulseRing 2s infinite" }} />
-            Online
+            Illustration
           </span>
         </div>
 
@@ -71,9 +71,9 @@ export default function HeroScan() {
             {/* Metrics */}
             <div style={{ flex: 1, minWidth: 200 }}>
               {[
-                { label: "Screening confidence", value: "94.8%", width: "94%", grad: "linear-gradient(90deg, var(--brand), var(--violet))" },
-                { label: "Region match (Grad-CAM)", value: "91.2%", width: "91%", grad: "linear-gradient(90deg, var(--violet), var(--teal))" },
-                { label: "Image quality score", value: "88.4%", width: "88%", grad: "linear-gradient(90deg, var(--teal), var(--brand))" },
+                { label: "Confidence (example)", value: "94.8%", width: "94%", grad: "linear-gradient(90deg, var(--brand), var(--violet))" },
+                { label: "Heatmap focus (example)", value: "91.2%", width: "91%", grad: "linear-gradient(90deg, var(--violet), var(--teal))" },
+                { label: "Image quality (example)", value: "88.4%", width: "88%", grad: "linear-gradient(90deg, var(--teal), var(--brand))" },
               ].map((m, i) => (
                 <div key={m.label} style={{ marginBottom: i < 2 ? 16 : 0 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 6 }}>
@@ -119,8 +119,8 @@ export default function HeroScan() {
             <Sparkles size={15} style={{ color: "var(--teal-deep)" }} />
           </span>
           <div>
-            <p style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2 }}>Result in &lt;3s</p>
-            <p style={{ fontSize: 11, color: "var(--muted)" }}>GPU-accelerated inference</p>
+            <p style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2 }}>Result in seconds</p>
+            <p style={{ fontSize: 11, color: "var(--muted)" }}>Optimized ONNX on CPU</p>
           </div>
         </motion.div>
       </motion.div>
