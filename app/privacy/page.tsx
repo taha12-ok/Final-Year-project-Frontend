@@ -43,7 +43,7 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
     h: "Third-party services",
     body: (
       <ul>
-        <li><strong>Groq</strong> — messages you type into the AI Health Assistant are sent to Groq&apos;s API to generate a reply. Do not include names, ID numbers or other identifying details in chat.</li>
+        <li><strong>Groq / Google Gemini</strong> — messages you type into the AI Health Assistant are sent to Groq&apos;s API (or Google&apos;s Gemini API if Groq is unavailable) to generate a reply. Do not include names, ID numbers or other identifying details in chat.</li>
         <li><strong>OpenStreetMap / Nominatim / OSRM</strong> — your search text and approximate location are sent to find nearby hospitals and directions.</li>
         <li><strong>Vercel, Back4App, Neon</strong> — hosting for the website, backend and database.</li>
       </ul>

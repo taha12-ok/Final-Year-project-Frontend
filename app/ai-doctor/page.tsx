@@ -458,7 +458,7 @@ export default function AIDoctorPage() {
           <div style={{ marginTop: 12, padding: "12px 16px", background: "var(--violet-soft)", border: "1px solid rgba(124,92,252,0.28)", borderRadius: 14, display: "flex", gap: 9, alignItems: "flex-start" }}>
             <AlertTriangle size={15} style={{ color: "#5B3FE4", flexShrink: 0, marginTop: 2 }} />
             <p style={{ color: "#5B3FE4", fontSize: 12, lineHeight: 1.65 }}>
-              <strong>Medical Disclaimer:</strong> This AI assistant is a screening aid, not a diagnosis. In an emergency (severe chest pain, difficulty breathing, fainting), go to the nearest hospital immediately. Always confirm with a qualified doctor. Your messages are sent to Groq, a third-party AI provider, to generate replies — avoid sharing names or ID numbers. <a href="/privacy" style={{ color: "#5B3FE4", fontWeight: 600, textDecoration: "underline" }}>Privacy notice</a>.
+              <strong>Medical Disclaimer:</strong> This AI assistant is a screening aid, not a diagnosis. In an emergency (severe chest pain, difficulty breathing, fainting), go to the nearest hospital immediately. Always confirm with a qualified doctor. Your messages are sent to Groq or Google Gemini (third-party AI providers) to generate replies — avoid sharing names or ID numbers. <a href="/privacy" style={{ color: "#5B3FE4", fontWeight: 600, textDecoration: "underline" }}>Privacy notice</a>.
             </p>
           </div>
         </div>

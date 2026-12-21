@@ -13,8 +13,10 @@ import {
   Lock, X, RefreshCw, ChevronRight, Mail, Calendar, AlertTriangle, Search,
   LayoutDashboard, History, Phone, Navigation, Copy, MapPin, Stethoscope,
   ArrowRight,
+  Cpu,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import AiCompare from "@/components/AiCompare";
 import { BACKEND_URL } from "@/lib/api";
 import { EASE } from "@/components/Reveal";
 
@@ -41,6 +43,7 @@ const ADMIN_TABS = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
   { key: "users", label: "Users", icon: Users },
   { key: "activity", label: "Activity", icon: History },
+  { key: "ai", label: "AI models", icon: Cpu },
 ] as const;
 type AdminTab = (typeof ADMIN_TABS)[number]["key"];
 
@@ -242,7 +245,7 @@ export default function AdminPage() {
               <ShieldCheck size={13} /> Admin panel
             </span>
             <h1 style={{ fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 700, letterSpacing: "-0.03em", marginTop: 10 }}>
-              {tab === "overview" ? <>Platform <span className="gradient-text">overview</span></> : tab === "users" ? <>Users & <span className="gradient-text">their data</span></> : <>Every <span className="gradient-text">logged action</span></>}
+              {tab === "overview" ? <>Platform <span className="gradient-text">overview</span></> : tab === "users" ? <>Users & <span className="gradient-text">their data</span></> : tab === "ai" ? <>AI model <span className="gradient-text">comparison</span></> : <>Every <span className="gradient-text">logged action</span></>}
             </h1>
           </div>
           <button onClick={loadAll} className="btn btn-secondary" style={{ padding: "10px 16px", fontSize: 13.5, display: "inline-flex", alignItems: "center", gap: 7 }}>
@@ -458,6 +461,9 @@ export default function AdminPage() {
                 )}
               </div>
             )}
+
+            {/* ══════ AI MODELS (assistant comparison) ══════ */}
+            {tab === "ai" && <AiCompare fetcher={adminFetch} />}
           </div>
         </div>
       </div>
