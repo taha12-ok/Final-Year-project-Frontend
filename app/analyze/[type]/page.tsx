@@ -609,7 +609,7 @@ export default function AnalyzePage() {
                   ))}
                   {result.calibration?.temperature != null && (
                     <p style={{ fontSize: 10.5, color: "var(--muted)", marginTop: 8 }}>
-                      Temperature = {result.calibration.temperature} · modality gate score: {result.modality_gate?.score ?? "—"} ({result.modality_gate?.source ?? "—"})
+                      Temperature = {result.calibration.temperature} · scan-type check score: {result.modality_gate?.score ?? "—"} ({result.modality_gate?.source ?? "—"})
                     </p>
                   )}
                 </motion.div>

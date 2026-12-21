@@ -95,7 +95,7 @@ export default function HeroScan() {
 
           {/* Footer strip */}
           <div style={{ display: "flex", gap: 8, marginTop: 24, flexWrap: "wrap" }}>
-            <span className="chip"><ScanEye size={13} /> Grad-CAM explainability</span>
+            <span className="chip"><ScanEye size={13} /> CAM explainability</span>
             <span className="chip chip-violet"><Cpu size={13} /> 3 specialized models</span>
             <span className="chip chip-teal"><Sparkles size={13} /> PDF reports</span>
           </div>
@@ -143,7 +143,7 @@ export default function HeroScan() {
           </span>
           <div>
             <p style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ink)", lineHeight: 1.2 }}>Show, don't guess</p>
-            <p style={{ fontSize: 11, color: "var(--muted)" }}>Grad-CAM heatmaps on every result</p>
+            <p style={{ fontSize: 11, color: "var(--muted)" }}>CAM heatmaps on every result</p>
           </div>
         </motion.div>
       </motion.div>

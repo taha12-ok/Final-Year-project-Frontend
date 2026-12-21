@@ -7,7 +7,7 @@ const STAGES = [
   "Uploading Image",
   "Preprocessing",
   "Running AI Model",
-  "Generating Grad-CAM",
+  "Generating CAM heatmap",
   "Preparing Result",
 ];
 

@@ -60,7 +60,7 @@ const MODELS = [
   },
   {
     label: "Brain Tumor", href: "/analyze/brain",
-    desc: "MRI tumor classification with explainable Grad-CAM.",
+    desc: "MRI tumor classification with a CAM heatmap.",
     icon: <Brain size={40} />, acc: "95.9% test acc.",
     color: "var(--brand)", soft: "var(--brand-soft)",
     bg: "/models/brain-bg.jpg",
@@ -79,8 +79,8 @@ const MODELS = [
 const FEATURES = [
   { icon: <Brain size={22} />,       title: "3 Specialized Models",   desc: "Each ResNet50 model fine-tuned for a specific medical imaging modality with transfer learning.", tint: "var(--brand-soft)",  col: "var(--brand)" },
   { icon: <Activity size={22} />,    title: "Explainable Heatmaps",   desc: "CAM heatmaps (Grad-CAM equivalent for ResNet) show which regions influenced the result. They are coarse (7×7) and not radiologist-validated.",     tint: "var(--violet-soft)", col: "var(--violet)" },
-  { icon: <Zap size={22} />,         title: "Real-time Analysis",     desc: "CPU inference with optimized ONNX models — results in a few seconds.",                            tint: "var(--teal-soft)",   col: "var(--teal)" },
-  { icon: <FileText size={22} />,    title: "PDF Report Generator",   desc: "Professional patient reports with Grad-CAM visualization generated automatically.",             tint: "var(--brand-soft)",  col: "var(--brand)" },
+  { icon: <Zap size={22} />,         title: "Fast Analysis",          desc: "CPU inference with optimized ONNX models — results in a few seconds.",                            tint: "var(--teal-soft)",   col: "var(--teal)" },
+  { icon: <FileText size={22} />,    title: "PDF Report Generator",   desc: "Professional patient reports with the CAM heatmap, generated automatically.",             tint: "var(--brand-soft)",  col: "var(--brand)" },
   { icon: <Shield size={22} />,      title: "Your Data, Your Account", desc: "Scans and results are saved to your private history so you can revisit them. Only you (and the project admins) can see them.",                     tint: "var(--teal-soft)",   col: "var(--teal-deep)" },
   { icon: <Stethoscope size={22} />, title: "AI Health Assistant",    desc: "Describe symptoms and get AI-assisted guidance with specialist recommendations.",               tint: "var(--violet-soft)", col: "#5B3FE4" },
 ];
@@ -88,14 +88,14 @@ const FEATURES = [
 const STEPS = [
   { num: "01", icon: <Upload size={26} />,   title: "Upload Medical Scan", desc: "Drop in an X-ray, MRI, or CT scan — or pick a bundled test image to see it in action." },
   { num: "02", icon: <UserRound size={26} />, title: "Enter Patient Info",  desc: "Fill in basic patient details so the screening report is complete and personal." },
-  { num: "03", icon: <Bot size={26} />,       title: "Get AI Analysis",     desc: "Receive a result with confidence score, Grad-CAM heatmap and downloadable PDF." },
+  { num: "03", icon: <Bot size={26} />,       title: "Get AI Analysis",     desc: "Receive a result with confidence score, CAM heatmap and downloadable PDF." },
 ];
 
 const PIPELINE = [
   { icon: <Upload size={24} />,     label: "Upload Image" },
   { icon: <Settings size={24} />,   label: "Preprocessing" },
   { icon: <Brain size={24} />,      label: "AI Model" },
-  { icon: <Flame size={24} />,      label: "Grad-CAM" },
+  { icon: <Flame size={24} />,      label: "CAM Heatmap" },
   { icon: <BarChart3 size={24} />,  label: "Results" },
   { icon: <FileText size={24} />,   label: "PDF Report" },
 ];
