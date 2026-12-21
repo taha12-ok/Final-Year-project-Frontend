@@ -200,8 +200,7 @@ export default function ProfilePage() {
 
   const downloadPdf = async (a: Analysis) => {
     try {
-      const res = await apiJson<any>(`/profile/analyses/${a.id}/pdf`, { method: "POST" });
-      // backend FileResponse — apiJson parse nahi kar sakta; fetch dobara blob ke liye
+      // backend returns a PDF file, so fetch it as a blob (one request)
       const { BACKEND_URL, getToken } = await import("@/lib/api");
       const r = await fetch(`${BACKEND_URL}/profile/analyses/${a.id}/pdf`, {
         method: "POST",
@@ -216,6 +215,14 @@ export default function ProfilePage() {
       link.click();
       URL.revokeObjectURL(url);
     } catch { alert("PDF download failed — please try again."); }
+  };
+
+  const deleteAnalysis = async (a: Analysis) => {
+    if (!window.confirm("Delete this scan and its result permanently?")) return;
+    try {
+      await apiJson(`/profile/analyses/${a.id}`, { method: "DELETE" });
+      setAnalyses((prev) => prev.filter((x) => x.id !== a.id));
+    } catch { alert("Could not delete — please try again."); }
   };
 
   const addMemory = async () => {
@@ -393,6 +400,10 @@ export default function ProfilePage() {
                           <button onClick={(e) => { e.stopPropagation(); downloadPdf(a); }}
                             className="btn btn-secondary" style={{ padding: "8px 10px", fontSize: 12.5 }} title="Download PDF">
                             <FileText size={14} />
+                          </button>
+                          <button onClick={(e) => { e.stopPropagation(); deleteAnalysis(a); }}
+                            className="btn btn-secondary" style={{ padding: "8px 10px", fontSize: 12.5 }} title="Delete scan" aria-label="Delete scan">
+                            <Trash2 size={14} />
                           </button>
                         </div>
                       </div>

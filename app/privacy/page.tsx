@@ -54,7 +54,8 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
     body: (
       <>
         Data is kept while the project is running and deleted after the final evaluation. You can
-        ask us to delete your scans, chats or whole account at any time using the Contact form on the home page,
+        delete any scan yourself from your profile (the bin icon on each scan), and delete chats from the
+        assistant&apos;s chat history. To delete your whole account, use the Contact form on the home page
         and we will do so within 7 days.
       </>
     ),
