@@ -4,6 +4,10 @@ import nodemailer from "nodemailer";
 // Where contact form notifications are delivered
 const DESTINATION_EMAIL = "tahashabbir321@gmail.com";
 
+const escapeHtml = (v: string) =>
+  v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
@@ -11,9 +15,16 @@ export async function POST(req: NextRequest) {
     const { name, email, message } = await req.json().catch(() => ({}));
 
     // ── Server-side validation (mirrors the client-side checks) ──
-    if (!name?.trim() || !email?.trim() || !message?.trim()) {
+    if (typeof name !== "string" || typeof email !== "string" || typeof message !== "string" ||
+        !name.trim() || !email.trim() || !message.trim()) {
       return NextResponse.json(
         { success: false, error: "Please fill in all fields." },
+        { status: 400 }
+      );
+    }
+    if (name.length > 120 || email.length > 200 || message.length > 5000) {
+      return NextResponse.json(
+        { success: false, error: "Message is too long." },
         { status: 400 }
       );
     }
@@ -44,12 +55,12 @@ export async function POST(req: NextRequest) {
       from: user,
       to: DESTINATION_EMAIL,
       replyTo: email,
-      subject: `MedAI Contact: ${name}`,
+      subject: `MedAI Contact: ${name.replace(/[\r\n]+/g, " ").slice(0, 120)}`,
       html: `
         <h2>New Contact Form Submission</h2>
-        <p><b>Name:</b> ${name}</p>
-        <p><b>Email:</b> ${email}</p>
-        <p><b>Message:</b> ${message}</p>
+        <p><b>Name:</b> ${escapeHtml(name)}</p>
+        <p><b>Email:</b> ${escapeHtml(email)}</p>
+        <p><b>Message:</b> ${escapeHtml(message).replace(/\n/g, "<br/>")}</p>
       `,
     });
 

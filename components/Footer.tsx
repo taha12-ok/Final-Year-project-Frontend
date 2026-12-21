@@ -11,7 +11,7 @@ export default function Footer({ onContact }: { onContact?: () => void }) {
           <div>
             <Brand />
             <p style={{ fontSize: 13.5, color: "var(--muted)", marginTop: 14, maxWidth: 280, lineHeight: 1.7 }}>
-              AI-powered medical image screening with explainable Grad-CAM visualizations.
+              AI-assisted medical image screening with explainable heatmaps (CAM).
               A screening aid — not a replacement for clinical judgment.
             </p>
           </div>
@@ -30,6 +30,7 @@ export default function Footer({ onContact }: { onContact?: () => void }) {
             <Link href="/ai-doctor" className="footer-link">AI Health Assistant</Link>
             <a href="#how-it-works" className="footer-link">How it works</a>
             <a href="#team" className="footer-link">Team</a>
+            <Link href="/privacy" className="footer-link">Privacy &amp; Data</Link>
             <button onClick={onContact} className="footer-link" style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}>
               Contact
             </button>
