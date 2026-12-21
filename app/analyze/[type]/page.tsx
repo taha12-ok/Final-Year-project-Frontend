@@ -171,7 +171,7 @@ export default function AnalyzePage() {
         } catch { apiDetail = null; }
 
         const detail = apiDetail?.detail ?? apiDetail;
-        if (detail && typeof detail === "object" && detail.error === "not_a_scan") {
+        if (detail && typeof detail === "object" && (detail.error === "not_a_scan" || detail.error === "wrong_scan_type")) {
           setNotScanWarn(true);
           setErrorMsg(detail.message || "This doesn't look like a medical scan — please upload a proper X-ray/MRI/CT image.");
         } else if (detail && typeof detail === "object" && detail.error === "scan_type_mismatch") {
