@@ -77,6 +77,7 @@ export default function AnalyzePage() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [errorMsg,     setErrorMsg]     = useState<string | null>(null);
   const [notScanWarn,  setNotScanWarn]  = useState(false);
+  const [errTitle,     setErrTitle]     = useState("");
   const [concern,      setConcern]      = useState("");
   const [patient,      setPatient]      = useState({ name: "", age: "", gender: "", phone: "" });
   const [consent,      setConsent]      = useState(false);
@@ -112,6 +113,7 @@ export default function AnalyzePage() {
     setResult(null);
     setErrorMsg(null);
     setNotScanWarn(false);
+    setErrTitle("");
     setImageSource(source);
   };
 
@@ -132,6 +134,7 @@ export default function AnalyzePage() {
 
   const handlePredict = async () => {
     if (!image || !patient.name || !patient.age || !patient.gender) {
+      setErrTitle("Missing details");
       setErrorMsg("Please fill all patient details and select an image!");
       return;
     }
@@ -143,6 +146,7 @@ export default function AnalyzePage() {
     setErrorMsg(null);
     setResult(null);
     setNotScanWarn(false);
+    setErrTitle("");
     const formData = new FormData();
     formData.append("file", image);
     const controller = new AbortController();
@@ -173,6 +177,7 @@ export default function AnalyzePage() {
         const detail = apiDetail?.detail ?? apiDetail;
         if (detail && typeof detail === "object" && (detail.error === "not_a_scan" || detail.error === "wrong_scan_type")) {
           setNotScanWarn(true);
+          setErrTitle(detail.error === "wrong_scan_type" ? "Wrong type of scan for this analyzer" : "");
           setErrorMsg(detail.message || "This doesn't look like a medical scan — please upload a proper X-ray/MRI/CT image.");
         } else if (detail && typeof detail === "object" && detail.error === "scan_type_mismatch") {
           setNotScanWarn(true);
@@ -497,7 +502,7 @@ export default function AnalyzePage() {
                 : <AlertTriangle size={18} style={{ color: "var(--alert)", flexShrink: 0, marginTop: 2 }} />}
               <div>
                 <p style={{ fontWeight: 700, fontSize: 13.5, color: notScanWarn ? "#d97706" : "var(--alert)", marginBottom: 3 }}>
-                  {notScanWarn ? "This doesn't look like a medical scan" : "Something went wrong"}
+                  {errTitle || (notScanWarn ? "This doesn't look like a medical scan" : "Something went wrong")}
                 </p>
                 <p style={{ fontSize: 12.5, color: "var(--body)", lineHeight: 1.6 }}>{errorMsg}</p>
               </div>
