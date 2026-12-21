@@ -139,6 +139,7 @@ export default function AnalyzePage() {
       return;
     }
     if (!consent) {
+      setErrTitle("Consent needed");
       setErrorMsg("Please confirm the consent checkbox above the Analyze button.");
       return;
     }
