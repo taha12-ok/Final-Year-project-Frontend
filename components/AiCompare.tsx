@@ -13,7 +13,7 @@ type Summary = {
 type Result = { target: string; summary: Summary; rows: any[] };
 type State = {
   status: "idle" | "running" | "done" | "error"; progress: number; total: number;
-  results: Result[]; error: string | null; targets: string[]; cases: number;
+  results: Result[]; error: string | null; targets: string[]; cases: number; skipped?: string[];
 };
 
 const pct = (x?: number) => (x == null ? "—" : `${(x * 100).toFixed(1)}%`);
@@ -73,6 +73,9 @@ export default function AiCompare({ fetcher }: { fetcher: (path: string, opts?: 
         </span>
       </div>
       {err && <p style={{ color: "var(--alert)", fontSize: 13, marginBottom: 10 }}>{err}</p>}
+      {!!st?.skipped?.length && (
+        <p style={{ color: "var(--muted)", fontSize: 12.5, marginBottom: 10 }}>Skipped: {st.skipped.join(", ")}</p>
+      )}
       {st?.error && <p style={{ color: "var(--alert)", fontSize: 13, marginBottom: 10 }}>{st.error}</p>}
       {!!st?.results?.length && (
         <div style={{ overflowX: "auto" }}>
