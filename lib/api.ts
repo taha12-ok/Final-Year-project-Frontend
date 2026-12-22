@@ -10,7 +10,7 @@
 // Variables, then redeploy). A new variable name is used on purpose: the old
 // NEXT_PUBLIC_BACKEND_URL in Vercel holds a stale Back4App URL. The literal below is
 // only a fallback so the site keeps working until the variable is set.
-const DEFAULT_BACKEND_URL = "https://fypbackend-sb2ty8fa.b4a.run";
+const DEFAULT_BACKEND_URL = "https://fypbackend-o1jtqrg0.b4a.run";
 export const BACKEND_URL = (process.env.NEXT_PUBLIC_API_URL || DEFAULT_BACKEND_URL).replace(/\/+$/, "");
 const TOKEN_KEY = "medai_token";
 const USER_KEY = "medai_user";
