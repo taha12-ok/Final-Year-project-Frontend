@@ -52,6 +52,9 @@ export function clearSession() {
 }
 
 /** Fetch with auth header; auto-logout + redirect on 401 (unless opts.skipAuthRedirect). */
+export const OFFLINE_MESSAGE =
+  "Can't reach the MedAI server right now — it may be restarting. Refresh the page (Ctrl+F5) and try again in a minute.";
+
 export async function apiFetch(
   path: string,
   opts: RequestInit & { skipAuthRedirect?: boolean } = {}
@@ -59,7 +62,13 @@ export async function apiFetch(
   const token = getToken();
   const headers = new Headers(opts.headers || {});
   if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
-  const res = await fetch(`${BACKEND_URL}${path}`, { ...opts, headers });
+  let res: Response;
+  try {
+    res = await fetch(`${BACKEND_URL}${path}`, { ...opts, headers });
+  } catch {
+    // Network error ("Failed to fetch"): server asleep, restarting, or its address changed.
+    throw new Error(OFFLINE_MESSAGE);
+  }
   if (res.status === 401 && !opts.skipAuthRedirect) {
     clearSession();
     if (typeof window !== "undefined") {
